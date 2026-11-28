@@ -81,7 +81,7 @@
                 <field name="categorypaths"
                        type="subform"
                        multiple="true"
-                       layout="joomla.form.field.subform.repeatable-table"
+                       layout="joomla.form.field.subform.repeatable"
                        buttons="add,remove,move"
                        label="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_LABEL"
                        description="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_DESC"
