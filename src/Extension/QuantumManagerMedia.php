@@ -151,7 +151,7 @@ class QuantumManagerMedia extends CMSPlugin implements SubscriberInterface
 			FormHelper::addFieldPrefix('JPATHRU\\Libraries\\Fields\\QuantumAccessibleMedia');
 
 			$xml = $form->getXml();
-			$this->replaceFieldMedia($xml);
+			$this->replaceFieldMedia($xml, $this->getCategoryPaths($this->getCategoryId($event->getData())));
 		}
 
 		if ($this->app->isClient('administrator'))
@@ -179,7 +179,80 @@ class QuantumManagerMedia extends CMSPlugin implements SubscriberInterface
 		echo $layout->render();
 	}
 
-	private function replaceFieldMedia(SimpleXMLElement &$node): void
+	/**
+	 * Category id of the item being edited, taken from the form data.
+	 *
+	 * When the category is changed in the edit form, Joomla reloads the form
+	 * with the new data, so the folder is recalculated automatically.
+	 *
+	 * @param   mixed  $data  Form data (array or object).
+	 *
+	 * @return  integer
+	 */
+	private function getCategoryId($data): int
+	{
+		if (is_object($data))
+		{
+			$data = get_object_vars($data);
+		}
+
+		return is_array($data) ? (int) ($data['catid'] ?? 0) : 0;
+	}
+
+	/**
+	 * Upload folders for the given category from the "Folders by category" option.
+	 *
+	 * @param   integer  $catid  Category id.
+	 *
+	 * @return  array  Field name ("*" for all image fields) => folder.
+	 */
+	private function getCategoryPaths(int $catid): array
+	{
+		$paths = [];
+
+		if ($catid <= 0)
+		{
+			return $paths;
+		}
+
+		foreach ((array) $this->params->get('categorypaths', []) as $rule)
+		{
+			$rule  = (array) $rule;
+			$cats  = array_map('intval', (array) ($rule['catid'] ?? []));
+			$field = (string) ($rule['field'] ?? '');
+			$path  = trim((string) ($rule['path'] ?? ''), " /\\");
+
+			if ($field === '' || $path === '' || !in_array($catid, $cats, true))
+			{
+				continue;
+			}
+
+			// The first matching rule wins.
+			if (!isset($paths[$field]))
+			{
+				$paths[$field] = $path;
+			}
+		}
+
+		return $paths;
+	}
+
+	/**
+	 * Upload folder for a media field: a category rule or the default path.
+	 *
+	 * @param   string  $fieldName      Field name, e.g. image_fulltext.
+	 * @param   array   $categoryPaths  Result of getCategoryPaths().
+	 *
+	 * @return  string
+	 */
+	private function getDirectory(string $fieldName, array $categoryPaths): string
+	{
+		return $categoryPaths[$fieldName]
+			?? $categoryPaths['*']
+			?? (string) $this->params->get('enablemediapath', '');
+	}
+
+	private function replaceFieldMedia(SimpleXMLElement &$node, array $categoryPaths = []): void
 	{
 		$childNodes = $node->children();
 
@@ -192,7 +265,7 @@ class QuantumManagerMedia extends CMSPlugin implements SubscriberInterface
 					$enablemediapreview     = (int) $this->params->get('enablemediapreview', 1);
 					$node['addfieldprefix'] = 'JPATHRU\\Libraries\\Fields\\QuantumUploadImage';
 					$node['type']           = 'Quantumuploadimage';
-					$node['directory']      = $this->params->get('enablemediapath', '');
+					$node['directory']      = $this->getDirectory((string) $node['name'], $categoryPaths);
 					$node['dropAreaHidden'] = !$enablemediapreview;
 				}
 
@@ -201,7 +274,7 @@ class QuantumManagerMedia extends CMSPlugin implements SubscriberInterface
 					$enablemediapreview     = (int) $this->params->get('enablemediapreview', 1);
 					$node['addfieldprefix'] = 'JPATHRU\\Libraries\\Fields\\QuantumAccessibleMedia';
 					$node['type']           = 'Quantumaccessiblemedia';
-					$node['directory']      = $this->params->get('enablemediapath', '');
+					$node['directory']      = $this->getDirectory((string) $node['name'], $categoryPaths);
 					$node['dropAreaHidden'] = !$enablemediapreview;
 				}
 			}
@@ -211,7 +284,7 @@ class QuantumManagerMedia extends CMSPlugin implements SubscriberInterface
 		{
 			foreach ($childNodes as $chNode)
 			{
-				$this->replaceFieldMedia($chNode);
+				$this->replaceFieldMedia($chNode, $categoryPaths);
 			}
 		}
 	}

@@ -77,6 +77,38 @@
                        class="btn-group"
                        default=""
                        showon="enablemedia:1"/>
+                <!-- Upload folders by category -->
+                <field name="categorypaths"
+                       type="subform"
+                       multiple="true"
+                       layout="joomla.form.field.subform.repeatable"
+                       buttons="add,remove,move"
+                       label="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_LABEL"
+                       description="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_DESC"
+                       showon="enablemedia:1">
+                    <form>
+                        <field name="catid"
+                               type="category"
+                               extension="com_content"
+                               multiple="true"
+                               layout="joomla.form.field.list-fancy-select"
+                               published="0,1"
+                               label="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_CATID_LABEL"/>
+                        <field name="field"
+                               type="list"
+                               default="image_fulltext"
+                               label="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_FIELD_LABEL">
+                            <option value="image_fulltext">PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_FIELD_FULLTEXT</option>
+                            <option value="image_intro">PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_FIELD_INTRO</option>
+                            <option value="*">PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_FIELD_ALL</option>
+                        </field>
+                        <field name="path"
+                               type="text"
+                               hint="banners/{year}"
+                               label="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_PATH_LABEL"
+                               description="PLG_QUANTUMMANAGERMEDIA_CONFIG_CATEGORYPATHS_PATH_DESC"/>
+                    </form>
+                </field>
             </fieldset>
         </fields>
     </config>
